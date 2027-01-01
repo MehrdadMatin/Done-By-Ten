@@ -22,7 +22,7 @@ function NoFilms({ filters, genres, now, onChange }) {
   const later = tooShort ? suggestedFinish(now) : shiftClock(filters.by || "00:00", 30);
 
   return (
-    <div className="status">
+    <div className="status no-films">
       <p>
         {tooShort
           ? "There isn't time for a film before then."
