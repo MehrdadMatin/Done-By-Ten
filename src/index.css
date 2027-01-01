@@ -275,7 +275,10 @@ input[type="text"] {
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
   align-items: flex-end;
+  justify-content: space-between;
   min-height: min(58vh, 560px);
   padding: 6rem var(--gutter) 3rem;
 }
@@ -286,16 +289,111 @@ input[type="text"] {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to top, var(--bg), transparent 60%),
-    linear-gradient(to right, rgb(20 17 15 / 0.85), transparent 75%);
+    linear-gradient(
+      to top,
+      var(--bg),
+      rgb(20 17 15 / 0.65) 45%,
+      transparent 85%
+    ),
+    linear-gradient(to right, rgb(20 17 15 / 0.8), transparent 75%);
 }
 
 .hero .backdrop {
   z-index: -2;
+  transition: opacity 0.9s;
+}
+
+.hero .away {
+  opacity: 0;
+}
+
+.hero-slides {
+  display: grid;
+  flex: 1 1 20rem;
+  align-items: end;
+  max-width: 36rem;
 }
 
 .hero-content {
-  max-width: 36rem;
+  grid-area: 1 / 1;
+  transition: opacity 0.4s 0.25s;
+}
+
+/* The old text goes before the new text comes, so they never overlap. */
+.hero-content.away {
+  transition: opacity 0.2s;
+}
+
+.hero-label {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hero-controls {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.hero-controls > button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: rgb(20 17 15 / 0.7);
+  color: var(--text);
+}
+
+.hero-controls > button:hover {
+  background: var(--line);
+}
+
+.hero-controls svg {
+  width: 0.9rem;
+  fill: currentColor;
+  vertical-align: -0.1rem;
+}
+
+.hero-markers {
+  display: flex;
+}
+
+.hero-markers button,
+.hero-markers button:not(:disabled):hover {
+  padding: 0.9rem 0.2rem;
+  background: none;
+}
+
+.hero-markers span {
+  display: block;
+  width: 1.25rem;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.4);
+  transition: width 0.3s;
+}
+
+.hero-markers button:hover span {
+  background: var(--text);
+}
+
+.hero-markers [aria-current="true"] span {
+  width: 2.5rem;
+  background: var(--accent);
+}
+
+/* Fills over the same 8 seconds as SHOW_FOR in Hero.jsx. */
+.hero-markers [aria-current="true"] .filling {
+  background: linear-gradient(var(--accent) 0 0) no-repeat 0 / 0 100%
+    rgb(255 255 255 / 0.4);
+  animation: fill 8s linear forwards;
+}
+
+@keyframes fill {
+  to {
+    background-size: 100% 100%;
+  }
 }
 
 .hero p {

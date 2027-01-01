@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchGenres, fetchMoviesByGenre, fetchNewMovies } from "../lib/api";
+import { pickFeatured } from "../lib/featured";
+import { loadPrefs } from "../lib/prefs";
 import FinishForm from "./FinishForm";
 import Hero from "./Hero";
 import MovieRow from "./MovieRow";
@@ -15,7 +17,7 @@ function Home() {
 
     const load = async () => {
       const [newMovies, { genres }] = await Promise.all([
-        fetchNewMovies(signal),
+        fetchNewMovies(signal, loadPrefs().country),
         fetchGenres(signal),
       ]);
       // One genre failing shouldn't take down the whole page.
@@ -47,13 +49,14 @@ function Home() {
     return <p className="status" role="alert">{error.message}</p>;
   }
 
-  const featured = rows?.[0]?.movies.find((movie) => movie.backdrop_path);
+  const newRow = rows?.find((row) => row.id === "new");
+  const featured = pickFeatured(newRow?.movies ?? []);
 
   return (
     <>
       <FinishForm />
       {!rows && <div className="hero skeleton" />}
-      {featured && <Hero movie={featured} />}
+      {featured.length > 0 && <Hero movies={featured} />}
       <div className="rows">
         {rows ? (
           rows.map((row) => (

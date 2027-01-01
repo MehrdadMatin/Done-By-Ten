@@ -27,7 +27,8 @@ const request = async (path, params = {}, signal) => {
   return response.json();
 };
 
-const fetchNewMovies = (signal) => request("/movie/now_playing", {}, signal);
+const fetchNewMovies = (signal, country) =>
+  request("/movie/now_playing", country ? { region: country } : {}, signal);
 
 const fetchGenres = (signal) => request("/genre/movie/list", {}, signal);
 

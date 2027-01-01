@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import App from "../App";
@@ -10,6 +10,7 @@ import {
   suggestedFinish,
   viewingWindow,
 } from "../lib/finish";
+import { pickFeatured } from "../lib/featured";
 import { readFilters, writeFilters } from "../lib/tonight";
 
 const movie = (id, title) => ({
@@ -411,4 +412,104 @@ test("typing a time keeps each keystroke, even before the page catches up", () =
   // A change from elsewhere wins, even if the field still has focus.
   rerender(at("23:22"));
   expect(field).toHaveValue("23:22");
+});
+
+describe("the home page showcase", () => {
+  const cinema = (id, title, release_date = "2027-01-01") => ({
+    ...movie(id, title),
+    release_date,
+    backdrop_path: `/${id}.jpg`,
+  });
+
+  const openShowcase = async () => {
+    routes["/3/movie/now_playing"] = () => ({
+      results: [cinema(1, "One"), cinema(2, "Two"), cinema(3, "Three")],
+    });
+    openAt("/");
+    await screen.findByRole("heading", { name: "One" });
+    // Let the showcase start its timer before the clock is moved.
+    await act(async () => {});
+  };
+  const wait = (ms) => act(async () => vi.advanceTimersByTime(ms));
+  const showing = (name) =>
+    expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+
+  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+  afterEach(() => {
+    vi.useRealTimers();
+    delete window.matchMedia;
+  });
+
+  test("moves on by itself, goes round, and only shows one film at a time", async () => {
+    await openShowcase();
+    await wait(8000);
+    showing("Two");
+    expect(screen.queryByRole("heading", { name: "One" })).not.toBeInTheDocument();
+    await wait(8000);
+    showing("Three");
+    await wait(8000);
+    showing("One");
+  });
+
+  test("choosing a film stops it, and play starts it again", async () => {
+    await openShowcase();
+    fireEvent.click(screen.getByRole("button", { name: "Previous film" }));
+    showing("Three");
+    fireEvent.click(screen.getByRole("button", { name: "Show Two" }));
+    await wait(30000);
+    showing("Two");
+    fireEvent.click(screen.getByRole("button", { name: "Play the showcase" }));
+    await wait(8000);
+    showing("Three");
+    fireEvent.click(screen.getByRole("button", { name: "Pause the showcase" }));
+    await wait(30000);
+    showing("Three");
+  });
+
+  test("waits while someone is using it", async () => {
+    await openShowcase();
+    const link = screen.getByRole("link", { name: "View details" });
+    fireEvent.focus(link);
+    await wait(30000);
+    showing("One");
+    fireEvent.blur(link);
+    await wait(8000);
+    showing("Two");
+  });
+
+  test("a sideways swipe changes the film, a scroll doesn't", async () => {
+    await openShowcase();
+    const area = screen.getByRole("region", { name: "New in cinemas" });
+    const drag = (x, y) => {
+      fireEvent.touchStart(area, { touches: [{ clientX: 200, clientY: 200 }] });
+      fireEvent.touchEnd(area, {
+        changedTouches: [{ clientX: 200 + x, clientY: 200 + y }],
+      });
+    };
+    drag(-60, 150);
+    showing("One");
+    drag(-90, 10);
+    showing("Two");
+  });
+
+  test("stays still for people who turned off animations", async () => {
+    window.matchMedia = () => ({ matches: true });
+    await openShowcase();
+    await wait(30000);
+    showing("One");
+  });
+
+  test("uses the visitor's country, and prefers new films to re-releases", async () => {
+    localStorage.setItem("movie-showcase:prefs", JSON.stringify({ country: "CA" }));
+    await openShowcase();
+    const asked = requests.find((url) => url.pathname.endsWith("now_playing"));
+    expect(asked.searchParams.get("region")).toBe("CA");
+
+    const now = new Date(2027, 0, 5).getTime();
+    const titles = (list) => pickFeatured(list, now).map((m) => m.title);
+    const old = cinema(9, "Old", "2006-12-08");
+    const fresh = [1, 2, 3, 4].map((id) => cinema(id, `New ${id}`));
+    expect(titles([old, ...fresh])).toEqual(["New 1", "New 2", "New 3", "New 4"]);
+    expect(titles([old, fresh[0]])).toEqual(["New 1", "Old"]);
+  });
 });
