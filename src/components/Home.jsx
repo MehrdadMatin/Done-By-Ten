@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchGenres, fetchMoviesByGenre, fetchNewMovies } from "../api";
+import { fetchGenres, fetchMoviesByGenre, fetchNewMovies } from "../lib/api";
 import Hero from "./Hero";
 import MovieRow from "./MovieRow";
 import { RowSkeletons } from "./Skeletons";

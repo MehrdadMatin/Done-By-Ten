@@ -1,18 +1,18 @@
 import { StrictMode } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import App from "./App";
-import { importLibrary, libraryStats } from "./library";
-import { ageAt, filmography } from "./people";
-import { actorCount, findRoute } from "./play/connect";
+import App from "../App";
+import { importLibrary, libraryStats } from "../lib/library";
+import { ageAt, filmography } from "../lib/people";
+import { actorCount, findRoute } from "../play/connect";
 import {
   dailyStats,
   filmForPuzzle,
   puzzleNumber,
   shareText,
-} from "./play/daily";
-import loadImage from "./loadImage";
-import { mainHue } from "./posterColor";
+} from "../play/daily";
+import loadImage from "../lib/loadImage";
+import { mainHue } from "../lib/posterColor";
 
 const person = (id, name) => ({ id, name, credit_id: `c${id}` });
 const film = (id, title, cast = []) => ({

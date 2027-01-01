@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { hourName, suggestedHour } from "../finish";
-import { loadPrefs, savePrefs } from "../prefs";
+import { hourName, suggestedHour } from "../lib/finish";
+import { loadPrefs, savePrefs } from "../lib/prefs";
 
 function Tagline() {
   const [hour] = useState(() => suggestedHour(Date.now()));

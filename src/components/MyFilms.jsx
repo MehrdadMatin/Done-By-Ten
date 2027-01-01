@@ -5,8 +5,8 @@ import {
   importLibrary,
   libraryStats,
   useLibrary,
-} from "../library";
-import useTitle from "../useTitle";
+} from "../lib/library";
+import useTitle from "../lib/useTitle";
 import MovieCard from "./MovieCard";
 
 function Ranking({ title, items }) {

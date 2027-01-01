@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { fetchMovieDetails, imageUrl } from "../api";
-import { formatRuntime } from "../format";
-import useTitle from "../useTitle";
-import { usePosterColor } from "../posterColor";
+import { fetchMovieDetails, imageUrl } from "../lib/api";
+import { formatRuntime } from "../lib/format";
+import useTitle from "../lib/useTitle";
+import { usePosterColor } from "../lib/posterColor";
 import EndsAt from "./EndsAt";
 import MovieActions from "./MovieActions";
 import MovieRow from "./MovieRow";

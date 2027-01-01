@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { finishTime } from "../lib/finish";
 
 function EndsAt({ runtime }) {
   const [now, setNow] = useState(() => Date.now());
@@ -8,13 +9,9 @@ function EndsAt({ runtime }) {
     return () => clearInterval(timer);
   }, []);
 
-  const end = new Date(now + runtime * 60_000).toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit",
-  });
   return (
     <p className="ends-at">
-      Start now and you'll be done by <strong>{end}</strong>
+      Start now and you'll be done by <strong>{finishTime(runtime, now)}</strong>
     </p>
   );
 }

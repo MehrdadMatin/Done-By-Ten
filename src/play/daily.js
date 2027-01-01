@@ -1,4 +1,4 @@
-import { createStore } from "../store";
+import { createStore } from "../lib/store";
 import FILMS from "./films";
 
 const MAX_GUESSES = 6;

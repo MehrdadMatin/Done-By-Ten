@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { imageUrl } from "../api";
-import { countryName } from "../format";
-import { loadPrefs, savePrefs } from "../prefs";
-import { watchOptions } from "../services";
+import { imageUrl } from "../lib/api";
+import { countryName } from "../lib/format";
+import { loadPrefs, savePrefs } from "../lib/prefs";
+import { watchOptions } from "../lib/services";
 import CountrySelect from "./CountrySelect";
 import JustWatchCredit from "./JustWatchCredit";
 

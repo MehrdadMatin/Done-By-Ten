@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { fetchNewMovies, imageUrl } from "../api";
+import { fetchNewMovies, imageUrl } from "../lib/api";
 import { PosterSkeletons } from "../components/Skeletons";
-import { useLibrary } from "../library";
-import useTitle from "../useTitle";
+import { useLibrary } from "../lib/library";
+import useTitle from "../lib/useTitle";
 
 const ROUND_NAMES = { 2: "Final", 4: "Semi-final", 8: "Quarter-final" };
 

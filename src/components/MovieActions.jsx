@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { toggleIn, useLibrary } from "../library";
+import { toggleIn, useLibrary } from "../lib/library";
 
 const RERELEASE = /anniversary|re-?release|remaster|\b4k\b|imax/i;
 

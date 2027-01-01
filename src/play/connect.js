@@ -1,5 +1,5 @@
-import { fetchMovieDetails, fetchPerson } from "../api";
-import { filmography } from "../people";
+import { fetchMovieDetails, fetchPerson } from "../lib/api";
+import { filmography } from "../lib/people";
 import FILMS from "./films";
 
 const CAST_CHECKED = 20;

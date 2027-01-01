@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { searchMovies } from "../api";
+import { searchMovies } from "../lib/api";
 
 function FilmPicker({ onPick }) {
   const [text, setText] = useState("");
