@@ -1,4 +1,4 @@
-import { countryName } from "../format";
+import { countryName } from "../lib/format";
 
 function CountrySelect({ countries, value, onChange }) {
   const options = [...new Set([value, ...countries])]

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { imageUrl } from "../api";
+import { imageUrl } from "../lib/api";
 
 function Hero({ movie }) {
   return (

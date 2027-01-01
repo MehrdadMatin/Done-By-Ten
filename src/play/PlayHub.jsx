@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import useTitle from "../useTitle";
+import useTitle from "../lib/useTitle";
 import { dailyStats, dailyStore, puzzleNumber } from "./daily";
 
 function PlayHub() {

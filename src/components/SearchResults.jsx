@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { searchMovies } from "../api";
-import useTitle from "../useTitle";
+import { searchMovies } from "../lib/api";
+import useTitle from "../lib/useTitle";
 import MovieCard from "./MovieCard";
 import { PosterSkeletons } from "./Skeletons";
 

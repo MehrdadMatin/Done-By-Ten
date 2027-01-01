@@ -1,5 +1,5 @@
-import { imageUrl } from "../api";
-import loadImage from "../loadImage";
+import { imageUrl } from "../lib/api";
+import loadImage from "../lib/loadImage";
 import { MAX_GUESSES } from "./daily";
 import drawStill from "./pixelate";
 

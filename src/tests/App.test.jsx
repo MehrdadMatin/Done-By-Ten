@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
-import App from "./App";
-import { finishHours, finishTime, minutesUntil, suggestedHour } from "./finish";
+import App from "../App";
+import { finishHours, finishTime, minutesUntil, suggestedHour } from "../lib/finish";
 
 const movie = (id, title) => ({
   id,

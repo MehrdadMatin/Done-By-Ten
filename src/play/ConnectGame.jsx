@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { fetchMovieDetails, imageUrl } from "../api";
+import { fetchMovieDetails, imageUrl } from "../lib/api";
 import { OptionSkeletons } from "../components/Skeletons";
-import useTitle from "../useTitle";
+import useTitle from "../lib/useTitle";
 import { actorCount, asFilm, findRoute, nextSteps, randomPair } from "./connect";
 
 const plural = (count) => `${count} ${count === 1 ? "actor" : "actors"}`;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import loadImage from "../loadImage";
+import loadImage from "../lib/loadImage";
 import drawStill from "./pixelate";
 
 const WIDTH = 960;

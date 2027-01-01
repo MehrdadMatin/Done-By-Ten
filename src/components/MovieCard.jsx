@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { imageUrl } from "../api";
-import { formatRuntime } from "../format";
+import { imageUrl } from "../lib/api";
+import { formatRuntime } from "../lib/format";
 
 function MovieCard({ movie, note }) {
   const poster = imageUrl(movie.poster_path);

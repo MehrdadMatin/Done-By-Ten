@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { fetchMovieDetails, imageUrl } from "../api";
+import { fetchMovieDetails, imageUrl } from "../lib/api";
 import { BoardSkeleton } from "../components/Skeletons";
-import { formatRuntime } from "../format";
-import siteUrl from "../siteUrl";
-import useTitle from "../useTitle";
+import { formatRuntime } from "../lib/format";
+import siteUrl from "../lib/siteUrl";
+import useTitle from "../lib/useTitle";
 import {
   MAX_GUESSES,
   dailyStats,

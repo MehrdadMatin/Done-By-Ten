@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { fetchPerson, imageUrl } from "../api";
-import { ageAt, filmography, latestAge } from "../people";
-import useTitle from "../useTitle";
+import { fetchPerson, imageUrl } from "../lib/api";
+import { ageAt, filmography, latestAge } from "../lib/people";
+import useTitle from "../lib/useTitle";
 import MovieCard from "./MovieCard";
 import { GridSkeleton } from "./Skeletons";
 
