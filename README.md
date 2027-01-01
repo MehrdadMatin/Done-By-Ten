@@ -1,70 +1,44 @@
-# Getting Started with Create React App
+# Done by Ten
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+**Find a film that fits your night.** Pick your streaming services and when you
+want to be finished, and see what fits.
 
-## Available Scripts
+- **Tonight:** films on your services, in your country, that end on time
+- **Movie pages:** where to watch, trailers, cast and similar films
+- **Play:** a daily guess-the-film puzzle, six degrees and a showdown for picking
+  tonight's film
+- **My films:** a watchlist, a seen list and stats, saved in your browser
 
-In the project directory, you can run:
+Built with React, Vite and the [TMDB API](https://developer.themoviedb.org/).
+Read the [case study](docs/case-study.md) for how and why it was built.
 
-### `npm start`
+## Setup
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env.local` and add a free
+   [TMDB API key](https://www.themoviedb.org/settings/api)
+3. Start the app: `npm run dev`, then open http://localhost:5173
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Scripts
 
-### `npm test`
+- `npm run dev` runs the app in development
+- `npm test` runs the tests
+- `npm run lint` checks the code
+- `npm run build` creates a production build in `dist/`
+- `npm run preview` serves that build locally
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Deploying
 
-### `npm run build`
+Every push is linted, tested and built. Pushes to `main` are then published to
+GitHub Pages, which needs two settings in the repository:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. Under **Settings > Pages**, set the source to **GitHub Actions**
+2. Under **Settings > Secrets and variables > Actions**, add a secret named
+   `VITE_TMDB_API_KEY`
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The key is included in the built JavaScript, so anyone using the site can see
+it.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+This website uses TMDB and the TMDB APIs but is not endorsed, certified, or
+otherwise approved by TMDB.
+Streaming data is provided by JustWatch.
