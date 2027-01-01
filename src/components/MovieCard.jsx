@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { imageUrl } from "../api";
 import { formatRuntime } from "../format";
 
-function MovieCard({ movie }) {
+function MovieCard({ movie, note }) {
   const poster = imageUrl(movie.poster_path);
   const facts = [
     movie.release_date?.slice(0, 4),
@@ -23,6 +23,7 @@ function MovieCard({ movie }) {
         <span className="movie-year">{facts.join(" · ")}</span>
       )}
       {movie.on && <span className="movie-on">{movie.on.join(", ")}</span>}
+      {note && <span className="movie-on">{note}</span>}
     </Link>
   );
 }

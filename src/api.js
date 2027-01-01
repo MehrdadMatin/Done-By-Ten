@@ -18,7 +18,7 @@ const request = async (path, params = {}, signal) => {
   if (!response.ok) {
     const error = new Error(
       response.status === 404
-        ? "We couldn't find that movie."
+        ? "We couldn't find that page in the movie database."
         : `The movie database returned an error (${response.status}).`
     );
     error.status = response.status;
@@ -45,7 +45,21 @@ const fetchMoviesByGenre = (genreId, signal) =>
 const fetchMovieDetails = (movieId, signal) =>
   request(
     `/movie/${encodeURIComponent(movieId)}`,
-    { append_to_response: "credits,watch/providers" },
+    { append_to_response: "credits,watch/providers,videos,recommendations" },
+    signal
+  );
+
+const fetchMovieListing = (movieId, signal) =>
+  request(
+    `/movie/${movieId}`,
+    { append_to_response: "watch/providers" },
+    signal
+  );
+
+const fetchPerson = (personId, signal) =>
+  request(
+    `/person/${encodeURIComponent(personId)}`,
+    { append_to_response: "movie_credits" },
     signal
   );
 
@@ -66,6 +80,8 @@ const imageUrl = (path, size = "w342") =>
 
 export {
   discoverMovies,
+  fetchMovieListing,
+  fetchPerson,
   fetchProviders,
   fetchWatchCountries,
   fetchNewMovies,

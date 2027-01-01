@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { searchMovies } from "../api";
 import useTitle from "../useTitle";
 import MovieCard from "./MovieCard";
+import { PosterSkeletons } from "./Skeletons";
 
 function Results({ query }) {
   const [page, setPage] = useState(1);
@@ -47,9 +48,9 @@ function Results({ query }) {
         {movies.map((movie) => (
           <MovieCard key={movie.id} movie={movie} />
         ))}
+        {loading && <PosterSkeletons count={movies.length > 0 ? 6 : 12} />}
       </div>
       {error && <p className="status" role="alert">{error.message}</p>}
-      {loading && <p className="status">Loading...</p>}
       {!loading && !error && movies.length === 0 && (
         <p className="status">No movies found. Try a different title.</p>
       )}

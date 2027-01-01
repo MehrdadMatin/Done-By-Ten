@@ -4,6 +4,7 @@ const DEFAULTS = {
   country: "US",
   services: [],
   runtime: "",
+  by: "",
   language: "",
   hide: [],
 };

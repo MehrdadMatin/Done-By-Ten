@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE_NAME = "Movie Showcase";
+const SITE_NAME = "Done by Ten";
 
 function useTitle(title) {
   useEffect(() => {

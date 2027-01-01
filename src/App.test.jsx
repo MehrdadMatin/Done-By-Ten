@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import App from "./App";
+import { finishHours, finishTime, minutesUntil, suggestedHour } from "./finish";
 
 const movie = (id, title) => ({
   id,
@@ -93,7 +94,7 @@ test("clicking a movie opens its details", async () => {
   expect(await screen.findByText("A test movie.")).toBeInTheDocument();
   expect(screen.getByText(/February 3, 2001 · 2h 5m/)).toBeInTheDocument();
   expect(screen.getByText("Ann Actor")).toBeInTheDocument();
-  expect(document.title).toBe("Alpha | Movie Showcase");
+  expect(document.title).toBe("Alpha | Done by Ten");
   expect(screen.getByText(/Dee Director/)).toBeInTheDocument();
 });
 
@@ -124,7 +125,7 @@ test("empty searches say so", async () => {
 
 test("an unknown movie shows an error", async () => {
   openAt("/movie/999");
-  expect(await screen.findByText(/couldn't find that movie/)).toBeInTheDocument();
+  expect(await screen.findByText(/couldn't find that page/)).toBeInTheDocument();
 });
 
 test("a missing API key explains how to fix it", async () => {
@@ -248,4 +249,42 @@ test("tonight keeps looking when a whole page is filtered out", async () => {
   openAt("/tonight?country=US&services=netflix&runtime=90");
   expect(await screen.findByText("Short")).toBeInTheDocument();
   expect(screen.queryByText("Load more")).not.toBeInTheDocument();
+});
+
+const at = (hour, minute = 0) => new Date(2027, 0, 5, hour, minute).getTime();
+
+test("finish times cross midnight and know when they've passed", () => {
+  expect(minutesUntil(22, at(20, 15))).toBe(105);
+  expect(minutesUntil(1, at(23))).toBe(120);
+  expect(minutesUntil(22, at(22, 5))).toBe(0);
+  expect(finishHours(at(20, 15)).slice(0, 4)).toEqual(["22", "23", "0", "1"]);
+  expect(finishHours(at(23), "22")[0]).toBe("22");
+  expect(suggestedHour(at(19))).toBe("22");
+  expect(suggestedHour(at(21, 30))).toBe("23");
+  expect(finishTime(100, at(20, 15))).toMatch(/^9:55.PM$/);
+});
+
+describe("with the clock at 8:15 PM", () => {
+  beforeEach(() => vi.spyOn(Date, "now").mockReturnValue(at(20, 15)));
+  afterEach(() => vi.restoreAllMocks());
+
+  test("finish by 10 PM keeps only films that end in time", async () => {
+    setUpTonight([film(1, "Short", 95), film(2, "Just Over", 106)]);
+    openAt("/tonight?country=US&services=netflix&by=22");
+    expect(await screen.findByText("Short")).toBeInTheDocument();
+    expect(screen.getByText(/Done by 9:50.PM/)).toBeInTheDocument();
+    expect(screen.queryByText("Just Over")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Finish by")).toHaveValue("22");
+    const sent = discoverRequests().at(-1).searchParams;
+    expect(sent.get("with_runtime.lte")).toBe("105");
+  });
+
+  test("the home page leads to films done by ten", async () => {
+    setUpTonight([]);
+    openAt("/");
+    await userEvent.click(
+      await screen.findByRole("link", { name: /Show films done by 10.PM/ })
+    );
+    expect(await screen.findByLabelText("Finish by")).toHaveValue("22");
+  });
 });

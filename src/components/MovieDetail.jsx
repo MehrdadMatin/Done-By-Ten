@@ -3,6 +3,11 @@ import { Link, useParams } from "react-router";
 import { fetchMovieDetails, imageUrl } from "../api";
 import { formatRuntime } from "../format";
 import useTitle from "../useTitle";
+import { usePosterColor } from "../posterColor";
+import EndsAt from "./EndsAt";
+import MovieActions from "./MovieActions";
+import MovieRow from "./MovieRow";
+import { DetailSkeleton } from "./Skeletons";
 import WhereToWatch from "./WhereToWatch";
 
 const formatDate = (date) =>
@@ -16,6 +21,7 @@ function Details({ id }) {
   const [movie, setMovie] = useState(null);
   const [error, setError] = useState(null);
   useTitle(movie?.title);
+  const accent = usePosterColor(movie?.poster_path);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,12 +46,13 @@ function Details({ id }) {
     );
   }
   if (!movie) {
-    return <p className="status">Loading...</p>;
+    return <DetailSkeleton />;
   }
 
   const poster = imageUrl(movie.poster_path, "w500");
   const backdrop = imageUrl(movie.backdrop_path, "w1280");
-  const cast = movie.credits.cast.slice(0, 6);
+  const cast = movie.credits.cast.slice(0, 9);
+  const similar = movie.recommendations?.results ?? [];
   const directors = movie.credits.crew
     .filter((person) => person.job === "Director")
     .map((person) => person.name);
@@ -56,7 +63,7 @@ function Details({ id }) {
   ].filter(Boolean);
 
   return (
-    <article className="detail">
+    <article className="detail" style={accent ? { "--accent": accent } : undefined}>
       {backdrop && <img className="backdrop" src={backdrop} alt="" />}
       <div className="page detail-content">
         <div className="poster">
@@ -77,6 +84,8 @@ function Details({ id }) {
               ))}
             </ul>
           )}
+          <MovieActions movie={movie} />
+          {movie.runtime > 0 && <EndsAt runtime={movie.runtime} />}
           {movie.overview && <p className="overview">{movie.overview}</p>}
           {directors.length > 0 && (
             <p>
@@ -102,7 +111,7 @@ function Details({ id }) {
                       )}
                     </div>
                     <div>
-                      <strong>{actor.name}</strong>
+                      <Link to={`/person/${actor.id}`}>{actor.name}</Link>
                       {actor.character && (
                         <span className="muted">{actor.character}</span>
                       )}
@@ -114,6 +123,7 @@ function Details({ id }) {
           )}
         </div>
       </div>
+      {similar.length > 0 && <MovieRow name="More like this" movies={similar} />}
     </article>
   );
 }

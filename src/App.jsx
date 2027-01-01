@@ -10,7 +10,13 @@ import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import SearchResults from "./components/SearchResults";
 import MovieDetail from "./components/MovieDetail";
+import MyFilms from "./components/MyFilms";
+import Person from "./components/Person";
 import Tonight from "./components/Tonight";
+import ConnectGame from "./play/ConnectGame";
+import DailyGame from "./play/DailyGame";
+import PlayHub from "./play/PlayHub";
+import Showdown from "./play/Showdown";
 import tmdbLogo from "./assets/tmdb.svg";
 
 function ScrollToTop() {
@@ -34,7 +40,7 @@ function NotFound() {
 
 function App() {
   return (
-    <Router>
+    <Router basename={import.meta.env.BASE_URL}>
       <ScrollToTop />
       <Navbar />
       <main>
@@ -43,6 +49,12 @@ function App() {
           <Route path="/tonight" element={<Tonight />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/movie/:id" element={<MovieDetail />} />
+          <Route path="/person/:id" element={<Person />} />
+          <Route path="/my-films" element={<MyFilms />} />
+          <Route path="/play" element={<PlayHub />} />
+          <Route path="/play/daily" element={<DailyGame />} />
+          <Route path="/play/connect" element={<ConnectGame />} />
+          <Route path="/play/showdown" element={<Showdown />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

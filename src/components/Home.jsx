@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { fetchGenres, fetchMoviesByGenre, fetchNewMovies } from "../api";
 import Hero from "./Hero";
 import MovieRow from "./MovieRow";
+import { RowSkeletons } from "./Skeletons";
+import Tagline from "./Tagline";
 
 function Home() {
   const [rows, setRows] = useState(null);
@@ -44,23 +46,23 @@ function Home() {
   if (error) {
     return <p className="status" role="alert">{error.message}</p>;
   }
-  if (!rows) {
-    return <p className="status">Loading...</p>;
-  }
 
-  const featured = rows[0]?.movies.find((movie) => movie.backdrop_path);
+  const featured = rows?.[0]?.movies.find((movie) => movie.backdrop_path);
 
   return (
     <>
-      {featured ? (
-        <Hero movie={featured} />
-      ) : (
-        <h1 className="visually-hidden">Browse movies</h1>
-      )}
+      {!rows && <div className="hero skeleton" />}
+      {rows && !featured && <h1 className="visually-hidden">Browse movies</h1>}
+      {featured && <Hero movie={featured} />}
+      <Tagline />
       <div className="rows">
-        {rows.map((row) => (
-          <MovieRow key={row.id} name={row.name} movies={row.movies} />
-        ))}
+        {rows ? (
+          rows.map((row) => (
+            <MovieRow key={row.id} name={row.name} movies={row.movies} />
+          ))
+        ) : (
+          <RowSkeletons />
+        )}
       </div>
     </>
   );

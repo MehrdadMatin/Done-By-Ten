@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { fetchGenres, fetchProviders, fetchWatchCountries } from "../api";
+import { finishHours, finishTime, hourName } from "../finish";
 import { languageName } from "../format";
+import { useLibrary } from "../library";
 import { loadPrefs, savePrefs } from "../prefs";
 import { servicesForCountry } from "../services";
 import { findTonight, readFilters, writeFilters } from "../tonight";
+import siteUrl from "../siteUrl";
 import useTitle from "../useTitle";
 import CountrySelect from "./CountrySelect";
 import JustWatchCredit from "./JustWatchCredit";
 import MovieCard from "./MovieCard";
+import { PosterSkeletons } from "./Skeletons";
 
 const RUNTIMES = [
   ["", "Any length"],
@@ -25,17 +29,22 @@ const LANGUAGES =
 const SHOWN_SERVICES = 12;
 
 function Results({ filters, services }) {
+  const [now] = useState(() => Date.now());
   const [page, setPage] = useState(1);
   const [movies, setMovies] = useState([]);
   const [nextPage, setNextPage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [hideSeen, setHideSeen] = useState(false);
+  const { seen: seenFilms } = useLibrary();
+  const seenIds = new Set(seenFilms.map((movie) => movie.id));
+  const shown = hideSeen ? movies.filter((m) => !seenIds.has(m.id)) : movies;
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
 
-    findTonight(filters, services, page, signal)
+    findTonight(filters, services, page, signal, now)
       .then((found) => {
         if (signal.aborted) return;
         setMovies((current) => {
@@ -62,16 +71,49 @@ function Results({ filters, services }) {
 
   return (
     <>
+      {movies.length > 0 && (
+        <div className="actions">
+          {seenFilms.length > 0 && (
+            <Choice
+              checked={hideSeen}
+              onChange={() => setHideSeen(!hideSeen)}
+            >
+              Hide films I've seen
+            </Choice>
+          )}
+          {shown.length >= 2 && (
+            <Link
+              to="/play/showdown"
+              state={{
+                movies: shown.map(({ id, title, poster_path }) => ({
+                  id,
+                  title,
+                  poster_path,
+                })),
+              }}
+              className="button outline"
+            >
+              Can't decide? Start a showdown
+            </Link>
+          )}
+        </div>
+      )}
       <div className="movie-grid">
-        {movies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
+        {shown.map((movie) => (
+          <MovieCard
+            key={movie.id}
+            movie={movie}
+            note={filters.by && `Done by ${finishTime(movie.runtime, now)}`}
+          />
         ))}
+        {loading && <PosterSkeletons count={movies.length > 0 ? 6 : 12} />}
       </div>
       {error && <p className="status" role="alert">{error.message}</p>}
-      {loading && <p className="status">Finding films...</p>}
-      {!loading && !error && movies.length === 0 && (
+      {!loading && !error && shown.length === 0 && (
         <p className="status">
-          No films matched. Try a longer runtime or another service.
+          {filters.by
+            ? `Nothing here finishes by ${hourName(filters.by)} if you start now. Try a later time or another service.`
+            : "No films matched. Try a longer runtime or another service."}
         </p>
       )}
       {!loading && !error && nextPage && (
@@ -102,6 +144,7 @@ function Tonight() {
   const [available, setAvailable] = useState({ country: null, services: [] });
   const [showAll, setShowAll] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [now] = useState(() => Date.now());
   const [error, setError] = useState(null);
   useTitle("Tonight");
 
@@ -152,7 +195,7 @@ function Tonight() {
   };
 
   const copyLink = async () => {
-    const url = `${window.location.origin}/tonight?${filterKey}`;
+    const url = `${siteUrl("tonight")}?${filterKey}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -206,6 +249,20 @@ function Tonight() {
             value={country}
             onChange={(next) => update({ country: next })}
           />
+          <label className="field">
+            <span>Finish by</span>
+            <select
+              value={filters.by}
+              onChange={(e) => update({ by: e.target.value })}
+            >
+              <option value="">Any time</option>
+              {finishHours(now, filters.by).map((hour) => (
+                <option key={hour} value={hour}>
+                  {hourName(hour)}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="field">
             <span>Length</span>
             <select

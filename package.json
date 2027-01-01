@@ -1,5 +1,5 @@
 {
-  "name": "movie-showcase",
+  "name": "done-by-ten",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "oxlint --react-plugin --jsx-a11y-plugin --deny-warnings src"
+    "lint": "oxlint --react-plugin --jsx-a11y-plugin -A jsx-a11y/prefer-tag-over-role --deny-warnings src pages.js vite.config.js"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.3",

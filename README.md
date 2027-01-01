@@ -1,9 +1,16 @@
-# Movie Showcase
+# Done by Ten
 
-Browse what's in cinemas, explore popular movies by genre, search by title and
-see details and streaming options for any movie. The Tonight page finds films on
-the services you have, in your country, that fit the time you've got. Built with React, Vite and the
-[TMDB API](https://developer.themoviedb.org/).
+**Find a film that fits your night.** Pick your streaming services and when you
+want to be finished, and see what fits.
+
+- **Tonight:** films on your services, in your country, that end on time
+- **Movie pages:** where to watch, trailers, cast and similar films
+- **Play:** a daily guess-the-film puzzle, six degrees and a showdown for picking
+  tonight's film
+- **My films:** a watchlist, a seen list and stats, saved in your browser
+
+Built with React, Vite and the [TMDB API](https://developer.themoviedb.org/).
+Read the [case study](docs/case-study.md) for how and why it was built.
 
 ## Setup
 
@@ -22,9 +29,15 @@ the services you have, in your country, that fit the time you've got. Built with
 
 ## Deploying
 
-Set `VITE_TMDB_API_KEY` when building, and have the host serve
-`index.html` for unknown paths so links like `/movie/603` work. The key is
-included in the built JavaScript, so anyone using the site can see it.
+Every push is linted, tested and built. Pushes to `main` are then published to
+GitHub Pages, which needs two settings in the repository:
+
+1. Under **Settings > Pages**, set the source to **GitHub Actions**
+2. Under **Settings > Secrets and variables > Actions**, add a secret named
+   `VITE_TMDB_API_KEY`
+
+The key is included in the built JavaScript, so anyone using the site can see
+it.
 
 This website uses TMDB and the TMDB APIs but is not endorsed, certified, or
 otherwise approved by TMDB.

@@ -27,9 +27,11 @@ function Navbar() {
     <nav>
       <div className="nav-links">
         <Link to="/" className="brand">
-          Movie Showcase
+          Done by Ten
         </Link>
         <NavLink to="/tonight">Tonight</NavLink>
+        <NavLink to="/play">Play</NavLink>
+        <NavLink to="/my-films">My films</NavLink>
       </div>
       <search>
         <form onSubmit={handleSearch}>
