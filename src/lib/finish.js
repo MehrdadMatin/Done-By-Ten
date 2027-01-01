@@ -1,47 +1,76 @@
 const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const SHORTEST = 75; // Few films are shorter than this, in minutes.
-const OFFERED_HOURS = 12;
-// A time further off than this has already passed tonight.
+const DAY = 24 * 60;
+// A finish time further off than this has already passed tonight.
 const TOO_FAR = 18 * 60;
+const USUAL_FINISH = "22:00";
 
-const nextOccurrence = (hour, now) => {
-  const date = new Date(now);
-  date.setHours(hour, 0, 0, 0);
-  if (date <= now) date.setDate(date.getDate() + 1);
-  return date;
+const isClock = (text) => /^([01]\d|2[0-3]):[0-5]\d$/.test(text ?? "");
+
+const pad = (number) => String(number).padStart(2, "0");
+
+const toClock = (time) => {
+  const date = new Date(time);
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-// Minutes from now until the given hour (0 to 23), or 0 if it's gone.
-const minutesUntil = (hour, now) => {
-  const minutes = Math.floor((nextOccurrence(hour, now) - now) / MINUTE);
-  return minutes > TOO_FAR ? 0 : minutes;
+const nextOccurrence = (clock, after) => {
+  const [hours, minutes] = clock.split(":").map(Number);
+  const date = new Date(after);
+  date.setHours(hours, minutes, 0, 0);
+  if (date.getTime() <= after) date.setDate(date.getDate() + 1);
+  return date.getTime();
 };
 
-// Hours worth offering as a finish time, soonest first. A chosen hour that is
-// no longer worth offering stays in the list so the menu can still show it.
-const finishHours = (now, chosen = "") => {
-  const first = new Date(now + SHORTEST * MINUTE);
-  if (first.getMinutes() > 0) first.setHours(first.getHours() + 1);
-  const hours = Array.from({ length: OFFERED_HOURS }, (_, i) =>
-    String(new Date(first.getTime() + i * HOUR).getHours())
-  );
-  return chosen && !hours.includes(chosen) ? [chosen, ...hours] : hours;
+const minutesBetween = (start, end) => Math.floor((end - start) / MINUTE);
+
+// A start time that has just gone means "now", not tomorrow.
+const startTime = (from, now) => {
+  if (!from) return now;
+  const start = nextOccurrence(from, now);
+  return minutesBetween(now, start) > TOO_FAR ? now : start;
 };
 
-// Ten in the evening while that still leaves time for a film.
-const suggestedHour = (now) =>
-  minutesUntil(22, now) >= SHORTEST ? "22" : finishHours(now)[0];
+// The time available. `minutes` is null with no finish time, and 0 if the
+// finish time has already been.
+const viewingWindow = ({ from, by }, now) => {
+  const start = startTime(from, now);
+  if (!by) return { start, end: null, minutes: null };
+  const end = nextOccurrence(by, start);
+  const minutes = minutesBetween(start, end);
+  return { start, end, minutes: minutes > TOO_FAR ? 0 : minutes };
+};
 
-const timeOf = (date, options) => date.toLocaleTimeString("en-US", options);
+const shiftClock = (clock, change) => {
+  const [hours, minutes] = clock.split(":").map(Number);
+  const total = (hours * 60 + minutes + change + DAY) % DAY;
+  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+};
 
-const hourName = (hour) =>
-  timeOf(new Date(2000, 0, 1, Number(hour)), { hour: "numeric" });
+// Ten in the evening while that leaves time for a film, otherwise two and a
+// half hours from now, rounded up to a quarter of an hour.
+const suggestedFinish = (now) => {
+  const { minutes } = viewingWindow({ by: USUAL_FINISH }, now);
+  if (minutes >= 90) return USUAL_FINISH;
+  const quarter = 15 * MINUTE;
+  return toClock(Math.ceil((now + 150 * MINUTE) / quarter) * quarter);
+};
 
-const finishTime = (runtime, now) =>
-  timeOf(new Date(now + runtime * MINUTE), {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+// Follows the browser's own clock style, as the time fields do.
+const clockLabel = (time) =>
+  new Date(time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
-export { finishHours, finishTime, hourName, minutesUntil, suggestedHour };
+const finishTime = (runtime, start) => clockLabel(start + runtime * MINUTE);
+
+const isNextDay = (time, now) =>
+  new Date(time).toDateString() !== new Date(now).toDateString();
+
+export {
+  clockLabel,
+  finishTime,
+  isClock,
+  isNextDay,
+  shiftClock,
+  suggestedFinish,
+  toClock,
+  viewingWindow,
+};

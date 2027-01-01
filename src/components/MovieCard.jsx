@@ -19,11 +19,11 @@ function MovieCard({ movie, note }) {
         )}
       </div>
       <span className="movie-title">{movie.title}</span>
+      {note && <span className="movie-note">{note}</span>}
       {facts.length > 0 && (
         <span className="movie-year">{facts.join(" · ")}</span>
       )}
       {movie.on && <span className="movie-on">{movie.on.join(", ")}</span>}
-      {note && <span className="movie-on">{note}</span>}
     </Link>
   );
 }
