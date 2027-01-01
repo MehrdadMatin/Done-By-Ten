@@ -11,7 +11,7 @@ function Hero({ movie }) {
         fetchPriority="high"
       />
       <div className="hero-content">
-        <h1>{movie.title}</h1>
+        <h2>{movie.title}</h2>
         {movie.overview && <p>{movie.overview}</p>}
         <Link to={`/movie/${movie.id}`} className="button">
           View details

@@ -1,8 +1,16 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import App from "../App";
-import { finishHours, finishTime, minutesUntil, suggestedHour } from "../lib/finish";
+import TimeField from "../components/TimeField";
+import {
+  finishTime,
+  isNextDay,
+  shiftClock,
+  suggestedFinish,
+  viewingWindow,
+} from "../lib/finish";
+import { readFilters, writeFilters } from "../lib/tonight";
 
 const movie = (id, title) => ({
   id,
@@ -78,7 +86,10 @@ const openAt = (path) => {
 test("home shows new movies and genres, and survives a failed genre", async () => {
   openAt("/");
   expect(await screen.findByText("Now playing")).toBeInTheDocument();
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Alpha");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Find a film that fits your night."
+  );
+  expect(screen.getByRole("heading", { name: "Alpha" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "View details" })).toHaveAttribute(
     "href",
     "/movie/7"
@@ -202,42 +213,6 @@ test("movie page shows where to watch, by country", async () => {
   expect(screen.queryByText("Rent or buy")).not.toBeInTheDocument();
 });
 
-test("tonight asks for services, then drops films that run too long", async () => {
-  setUpTonight([film(1, "Short", 95), film(2, "Scarface", 170)]);
-  openAt("/tonight");
-  expect(await screen.findByText(/Pick the services/)).toBeInTheDocument();
-  expect(screen.getByLabelText("HBO Max")).toBeInTheDocument();
-  expect(screen.queryByText("Apple TV Store")).not.toBeInTheDocument();
-  expect(screen.queryByText(/Amazon Channel/)).not.toBeInTheDocument();
-
-  await userEvent.click(screen.getByLabelText("Netflix"));
-  expect(await screen.findByText("Scarface")).toBeInTheDocument();
-  await userEvent.selectOptions(screen.getByLabelText("Length"), "100");
-  expect(await screen.findByText("Short")).toBeInTheDocument();
-  expect(screen.queryByText("Scarface")).not.toBeInTheDocument();
-
-  const sent = discoverRequests().at(-1).searchParams;
-  expect(sent.get("with_watch_providers")).toBe("8|1796");
-  expect(sent.get("with_runtime.lte")).toBe("100");
-  expect(window.location.search).toContain("services=netflix");
-});
-
-test("tonight remembers choices, and a shared link doesn't replace them", async () => {
-  localStorage.setItem(
-    "movie-showcase:prefs",
-    JSON.stringify({ services: ["hulu"] })
-  );
-  setUpTonight([film(1, "Short", 95, [netflix, provider(15, "Hulu")])]);
-  openAt("/tonight?country=US&services=netflix");
-  expect(await screen.findByText("Short")).toBeInTheDocument();
-  expect(screen.getByLabelText("Netflix")).toBeChecked();
-  expect(screen.getByLabelText("Hulu")).not.toBeChecked();
-
-  await userEvent.click(screen.getByRole("link", { name: "Tonight" }));
-  expect(await screen.findByLabelText("Hulu")).toBeChecked();
-  expect(screen.getByLabelText("Netflix")).not.toBeChecked();
-});
-
 test("tonight keeps looking when a whole page is filtered out", async () => {
   const long = film(1, "Too Long", 170);
   const short = film(2, "Short", 80);
@@ -246,45 +221,194 @@ test("tonight keeps looking when a whole page is filtered out", async () => {
     total_pages: 2,
     results: params.get("page") === "1" ? [long] : [short],
   });
-  openAt("/tonight?country=US&services=netflix&runtime=90");
+  openAt("/tonight?country=US&services=netflix&max=90");
   expect(await screen.findByText("Short")).toBeInTheDocument();
   expect(screen.queryByText("Load more")).not.toBeInTheDocument();
 });
 
 const at = (hour, minute = 0) => new Date(2027, 0, 5, hour, minute).getTime();
+const minutes = (from, by, now) => viewingWindow({ from, by }, now).minutes;
 
-test("finish times cross midnight and know when they've passed", () => {
-  expect(minutesUntil(22, at(20, 15))).toBe(105);
-  expect(minutesUntil(1, at(23))).toBe(120);
-  expect(minutesUntil(22, at(22, 5))).toBe(0);
-  expect(finishHours(at(20, 15)).slice(0, 4)).toEqual(["22", "23", "0", "1"]);
-  expect(finishHours(at(23), "22")[0]).toBe("22");
-  expect(suggestedHour(at(19))).toBe("22");
-  expect(suggestedHour(at(21, 30))).toBe("23");
-  expect(finishTime(100, at(20, 15))).toMatch(/^9:55.PM$/);
+test("the time available handles midnight, later starts and missed times", () => {
+  expect(minutes("", "22:07", at(20, 15))).toBe(112);
+  expect(minutes("", "01:00", at(23))).toBe(120);
+  expect(minutes("", "22:00", at(22, 5))).toBe(0);
+  expect(minutes("", "", at(20))).toBeNull();
+  expect(minutes("20:00", "22:00", at(17))).toBe(120);
+  expect(minutes("23:30", "01:00", at(17))).toBe(90);
+  // A start time that has just gone means now.
+  expect(minutes("20:00", "22:00", at(20, 10))).toBe(110);
+  expect(isNextDay(at(25), at(20))).toBe(true);
+});
+
+test("times can be nudged past midnight and suggested sensibly", () => {
+  expect(shiftClock("23:50", 15)).toBe("00:05");
+  expect(shiftClock("00:05", -15)).toBe("23:50");
+  expect(suggestedFinish(at(19))).toBe("22:00");
+  expect(suggestedFinish(at(21, 5))).toBe("23:45");
+  expect(finishTime(100, at(20, 15))).toMatch(/^9:55.p\.?m\.?$/i);
+});
+
+test("filters survive the trip through a link, including older links", () => {
+  const link =
+    "country=CA&services=netflix&genres=18&hide=27&from=20%3A00&by=22%3A07&min=80&max=125&language=ko&sort=rated";
+  expect(writeFilters(readFilters(new URLSearchParams(link))).toString()).toBe(
+    link
+  );
+  const old = readFilters(new URLSearchParams("by=22&runtime=100"));
+  expect(old).toMatchObject({ by: "22:00", max: "100" });
+  const bad = readFilters(new URLSearchParams("by=99:99&min=-5&sort=toString"));
+  expect(bad).toMatchObject({ by: "", min: "", sort: "popular" });
 });
 
 describe("with the clock at 8:15 PM", () => {
   beforeEach(() => vi.spyOn(Date, "now").mockReturnValue(at(20, 15)));
   afterEach(() => vi.restoreAllMocks());
 
-  test("finish by 10 PM keeps only films that end in time", async () => {
+  const time = () => screen.findByLabelText("When do you want to be done?");
+
+  test("a first visit asks for services, then finds films that end in time", async () => {
     setUpTonight([film(1, "Short", 95), film(2, "Just Over", 106)]);
-    openAt("/tonight?country=US&services=netflix&by=22");
+    openAt("/tonight");
+    expect(await time()).toHaveValue("22:00");
+    expect(await screen.findByLabelText("HBO Max")).toBeInTheDocument();
+    expect(screen.queryByText("Apple TV Store")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Amazon Channel/)).not.toBeInTheDocument();
+
+    // In this test setup, React drops the effects of a click made while the first
+    // delayed update is still waiting. Browsers don't.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await userEvent.click(screen.getByLabelText("Netflix"));
     expect(await screen.findByText("Short")).toBeInTheDocument();
-    expect(screen.getByText(/Done by 9:50.PM/)).toBeInTheDocument();
+    expect(screen.getByText(/Ends 9:50.p\.?m/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /1 film done by 10:00.p\.?m/i })
+    ).toBeInTheDocument();
     expect(screen.queryByText("Just Over")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Finish by")).toHaveValue("22");
     const sent = discoverRequests().at(-1).searchParams;
+    expect(sent.get("with_watch_providers")).toBe("8|1796");
     expect(sent.get("with_runtime.lte")).toBe("105");
+
+    await userEvent.click(screen.getByText("Save my services"));
+    expect(screen.queryByLabelText("Netflix")).not.toBeInTheDocument();
+    expect(screen.getByText("Netflix", { selector: "strong" })).toBeVisible();
   });
 
-  test("the home page leads to films done by ten", async () => {
+  test("any finish time works, and typing one searches once", async () => {
+    setUpTonight([film(1, "Short", 95), film(2, "Just Over", 106)]);
+    openAt("/tonight?country=US&services=netflix&by=22:00");
+    expect(await screen.findByText("Short")).toBeInTheDocument();
+    const before = discoverRequests().length;
+    fireEvent.change(await time(), { target: { value: "01:01" } });
+    fireEvent.change(await time(), { target: { value: "22:03" } });
+    expect(await screen.findByText("Just Over")).toBeInTheDocument();
+    const after = discoverRequests().slice(before);
+    expect(after.map((url) => url.searchParams.get("with_runtime.lte"))).toEqual(
+      expect.not.arrayContaining(["286"])
+    );
+    await userEvent.click(screen.getByLabelText("15 minutes later"));
+    await waitFor(async () => expect(await time()).toHaveValue("22:18"));
+  });
+
+  test("a later start leaves less time", async () => {
+    setUpTonight([film(1, "Short", 85), film(2, "Medium", 95)]);
+    openAt("/tonight?country=US&services=netflix&by=22:00&from=20:30");
+    expect(await screen.findByText("Short")).toBeInTheDocument();
+    expect(screen.getByText(/Ends 9:55.p\.?m/i)).toBeInTheDocument();
+    expect(screen.queryByText("Medium")).not.toBeInTheDocument();
+  });
+
+  test("length takes any minutes, and filters in use can be removed", async () => {
+    setUpTonight([film(1, "Short", 62), film(2, "Longer", 93)]);
+    openAt("/tonight?country=US&services=netflix&by=22:00");
+    await userEvent.click(await screen.findByRole("button", { name: /^Length/ }));
+    await userEvent.type(screen.getByLabelText(/At least/), "73");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Remove At least 73 min" })
+    );
+    expect(screen.getByLabelText(/At least/)).toHaveValue("");
+    await userEvent.type(screen.getByLabelText(/At least/), "73");
+    await waitFor(() =>
+      expect(screen.queryByText("Short")).not.toBeInTheDocument()
+    );
+    expect(await screen.findByText("Longer")).toBeInTheDocument();
+  });
+
+  test("with no matches, it names the filters to remove", async () => {
+    setUpTonight([film(1, "Short", 62)]);
+    openAt("/tonight?country=US&services=netflix&by=22:00&min=80");
+    await userEvent.click(
+      await screen.findByRole("button", { name: 'Remove "At least 80 min"' })
+    );
+    expect(await screen.findByText("Short")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("1 film done by")
+    );
+  });
+
+  test("a genre is wanted or hidden, never both", async () => {
+    setUpTonight([film(1, "Short", 95)]);
+    openAt("/tonight?country=US&services=netflix&by=22:00");
+    await userEvent.click(
+      await screen.findByRole("button", { name: /In the mood for/ })
+    );
+    await userEvent.click(await screen.findByLabelText("Western"));
+    await userEvent.click(screen.getByRole("button", { name: /Not tonight/ }));
+    await userEvent.click(screen.getByLabelText("Western"));
+    expect(screen.getByRole("button", { name: "Remove No Western" })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Remove Western" })
+    ).not.toBeInTheDocument();
+  });
+
+  test("too little time offers a finish that works", async () => {
+    setUpTonight([film(1, "Short", 95)]);
+    openAt("/tonight?country=US&services=netflix&by=20:30");
+    await userEvent.click(
+      await screen.findByRole("button", { name: /Finish by 10:00.p\.?m\.? instead/i })
+    );
+    expect(await screen.findByText("Short")).toBeInTheDocument();
+  });
+
+  test("lasting choices are remembered, and a shared link doesn't replace them", async () => {
+    localStorage.setItem(
+      "movie-showcase:prefs",
+      JSON.stringify({ services: ["hulu"], runtime: "90", by: "22" })
+    );
+    setUpTonight([film(1, "Short", 95, [netflix, provider(15, "Hulu")])]);
+    openAt("/tonight?country=US&services=netflix");
+    expect(await screen.findByText("Netflix", { selector: "strong" })).toBeVisible();
+    await userEvent.click(screen.getByRole("link", { name: "Tonight" }));
+    expect(await screen.findByText("Hulu", { selector: "strong" })).toBeVisible();
+    expect(await time()).toHaveValue("22:00");
+  });
+
+  test("the home page asks for a time and carries it over", async () => {
     setUpTonight([]);
     openAt("/");
-    await userEvent.click(
-      await screen.findByRole("link", { name: /Show films done by 10.PM/ })
-    );
-    expect(await screen.findByLabelText("Finish by")).toHaveValue("22");
+    const field = await screen.findByLabelText("I want to be done by");
+    expect(field).toHaveValue("22:00");
+    fireEvent.change(field, { target: { value: "23:37" } });
+    await userEvent.click(screen.getByRole("button", { name: "Find films" }));
+    expect(await time()).toHaveValue("23:37");
   });
+});
+
+test("typing a time keeps each keystroke, even before the page catches up", () => {
+  const typed = [];
+  const at = (value) => (
+    <TimeField value={value} onChange={(v) => typed.push(v)} aria-label="t" />
+  );
+  const { rerender } = render(at("00:40"));
+  const field = screen.getByLabelText("t");
+  for (const value of ["01:40", "11:40", "", "23:07"]) {
+    fireEvent.change(field, { target: { value } });
+    expect(field).toHaveValue(value);
+  }
+  expect(typed).toEqual(["01:40", "11:40", "23:07"]);
+  rerender(at("11:40"));
+  expect(field).toHaveValue("23:07");
+  // A change from elsewhere wins, even if the field still has focus.
+  rerender(at("23:22"));
+  expect(field).toHaveValue("23:22");
 });

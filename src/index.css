@@ -236,6 +236,10 @@ input[type="text"] {
   text-align: center;
 }
 
+.status.no-films {
+  padding-block: 2rem;
+}
+
 .muted {
   color: var(--muted);
 }
@@ -272,7 +276,7 @@ input[type="text"] {
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  min-height: min(68vh, 640px);
+  min-height: min(58vh, 560px);
   padding: 6rem var(--gutter) 3rem;
 }
 
@@ -404,20 +408,6 @@ input[type="text"] {
 }
 
 /* Tonight */
-.filters {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 1.75rem;
-}
-
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-legend,
 summary {
   padding: 0;
   font-weight: 600;
@@ -449,7 +439,10 @@ summary {
 }
 
 .choice span {
-  display: block;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
   padding: 0.5rem 1.1rem;
   border: 1px solid var(--line);
   border-radius: 99px;
@@ -478,6 +471,247 @@ summary {
   gap: 1rem;
 }
 
+.choice img {
+  width: 28px;
+  height: 28px;
+  margin-left: -0.45rem;
+  border-radius: 6px;
+}
+
+/* The finish time, on the home page and on Tonight */
+input[type="time"] {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.finish-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rem var(--gutter);
+}
+
+.finish-form h1 {
+  flex: 1 1 18rem;
+  max-width: 14em;
+  font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+}
+
+.finish-form form,
+.finish-form label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+.finish-form input {
+  padding: 0.5rem 0.9rem;
+  border-color: var(--accent);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.finish-form button {
+  min-height: 48px;
+}
+
+.hero h2 {
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  letter-spacing: -0.02em;
+}
+
+.finish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.1rem;
+  padding: clamp(1.5rem, 4vw, 2.75rem) 1rem;
+  border-radius: 18px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.finish h1 {
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+}
+
+.finish p {
+  margin: 0;
+}
+
+.finish-time {
+  display: flex;
+  gap: clamp(0.5rem, 2vw, 1.25rem);
+  align-items: center;
+  max-width: 100%;
+}
+
+.finish-time input {
+  min-width: 0;
+  padding: 0.1em 0.3em;
+  border-color: transparent;
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: clamp(2.1rem, 9vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.finish-time input::-webkit-calendar-picker-indicator {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.5rem;
+  padding: 0;
+  background-size: contain;
+}
+
+.nudge {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.nudge:not(:disabled):hover {
+  background: var(--line);
+}
+
+.spans,
+.pills,
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.spans {
+  justify-content: center;
+}
+
+.pill {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.pill:not(:disabled):hover {
+  border-color: var(--muted);
+  background: transparent;
+}
+
+.pill[aria-expanded="true"],
+.pill[aria-pressed="true"],
+.pill.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+select.pill,
+select.pill option {
+  background: var(--bg);
+}
+
+.starting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.starting input {
+  margin-left: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--bg);
+}
+
+.setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.setup p {
+  margin: 0;
+}
+
+.setup .quiet {
+  padding-inline: 0;
+}
+
+.setup-panel {
+  margin-top: 2.25rem;
+}
+
+.setup-panel .fields {
+  margin-top: 1rem;
+}
+
+.setup-panel > button {
+  margin-top: 1.5rem;
+}
+
+.filter-bar {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.filter-panel:not([hidden]) {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.filter-panel p {
+  margin: 0;
+}
+
+.minutes input[type="text"] {
+  width: 5.5rem;
+  margin-right: 0.35rem;
+  color: var(--text);
+}
+
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  margin-top: 1.75rem;
+}
+
+.results-head .actions {
+  margin: 0.5rem 0;
+}
+
+.tonight .movie-grid {
+  margin-top: 1rem;
+}
+
+.status .actions {
+  justify-content: center;
+}
+
 .results-bar {
   display: flex;
   flex-wrap: wrap;
@@ -489,9 +723,15 @@ summary {
   padding-top: 0.75rem;
 }
 
-.movie-on {
-  color: var(--accent);
+.movie-on,
+.movie-note {
+  color: var(--muted);
   font-size: 0.9rem;
+}
+
+.movie-note {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 /* Movie page */
@@ -950,18 +1190,6 @@ summary {
   font-size: clamp(2rem, 5vw, 3.5rem);
 }
 
-.tagline-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  align-items: center;
-  justify-content: space-between;
-  margin: 1.5rem var(--gutter) 2.5rem;
-  padding: 1.5rem 1.75rem;
-  border-radius: 14px;
-  background: var(--surface);
-}
-
 /* Placeholders while content loads */
 .skeleton {
   border-radius: 10px;
@@ -1015,6 +1243,36 @@ summary {
 }
 
 @media (max-width: 640px) {
+  .tonight {
+    padding-top: 1.25rem;
+  }
+
+  .finish {
+    gap: 0.8rem;
+    padding: 1.25rem 0.75rem 0.75rem;
+  }
+
+  .finish-time input {
+    font-size: clamp(1.6rem, 8.5vw, 2.4rem);
+  }
+
+  .nudge {
+    width: 48px;
+    height: 48px;
+  }
+
+  .spans {
+    gap: 0.4rem;
+  }
+
+  .spans > .muted {
+    width: 100%;
+  }
+
+  .spans .pill {
+    padding-inline: 0.75rem;
+  }
+
   .nav-links {
     flex-wrap: wrap;
     gap: 0.25rem 1.25rem;

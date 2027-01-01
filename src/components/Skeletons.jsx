@@ -1,7 +1,7 @@
 const times = (count, render) => Array.from({ length: count }, (_, i) => render(i));
 
 const Announce = () => (
-  <span className="visually-hidden" role="status">
+  <span className="visually-hidden">
     Loading
   </span>
 );

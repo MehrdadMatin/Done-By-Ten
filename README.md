@@ -12,8 +12,8 @@
 
 </div>
 
-Pick your streaming services and when you want to be finished. Done by Ten shows
-the films that fit, and what time each one ends.
+Pick your streaming services and the exact time you want to be finished. Done by
+Ten shows the films that fit, and when each one ends.
 
 ![Films on Netflix and Disney+ that finish by 11 PM, each with its end time](docs/images/tonight.jpg)
 

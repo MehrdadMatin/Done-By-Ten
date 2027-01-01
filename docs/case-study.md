@@ -35,6 +35,17 @@ streaming originals appeared on the right service, and 84 of 100 popular films
 had listings. That was good enough to build on, with a note that listings can be
 out of date.
 
+**Ask one question first.** Tonight used to be a row of equal dropdowns with
+fixed times and lengths. Now "When do you want to be done?" leads, and takes any
+minute. Services are remembered and out of the way, everything else is optional,
+and every film shows when it ends. A start time covers planning ahead: at 5 PM,
+"done by 10" alone would allow a five-hour film.
+
+**Type times, don't drag them.** Research favours typing over sliders for exact
+values, so the time is a normal browser time field with 15-minute buttons and
+shortcuts beside it. It works with a keyboard, a screen reader or a phone's own
+time picker.
+
 **Skip accounts.** Preferences, streaks and lists are saved in the browser, and
 My films can be backed up to a file. The cost is that nothing follows you to
 another device.

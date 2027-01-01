@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { fetchGenres, fetchMoviesByGenre, fetchNewMovies } from "../lib/api";
+import FinishForm from "./FinishForm";
 import Hero from "./Hero";
 import MovieRow from "./MovieRow";
 import { RowSkeletons } from "./Skeletons";
-import Tagline from "./Tagline";
 
 function Home() {
   const [rows, setRows] = useState(null);
@@ -51,10 +51,9 @@ function Home() {
 
   return (
     <>
+      <FinishForm />
       {!rows && <div className="hero skeleton" />}
-      {rows && !featured && <h1 className="visually-hidden">Browse movies</h1>}
       {featured && <Hero movie={featured} />}
-      <Tagline />
       <div className="rows">
         {rows ? (
           rows.map((row) => (
